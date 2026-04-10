@@ -1,0 +1,29 @@
+# Data Directories
+all_male/
+
+# Generated Data & Caches
+*.parquet
+*.csv
+.ipynb_checkpoints/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Models & Artifacts
+*.pkl
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+
+# notebook exports
+*.pdf
+*.html
