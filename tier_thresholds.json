@@ -1,0 +1,22 @@
+{
+  "batting": {
+    "Elite": {
+      "avg>=": 35,
+      "sr>=": 130
+    },
+    "Consistent": {
+      "avg>=": 22,
+      "sr>=": 110
+    }
+  },
+  "bowling": {
+    "Elite": {
+      "eco<=": 7.0,
+      "wkts_per_inn>=": 1.2
+    },
+    "Consistent": {
+      "eco<=": 8.5,
+      "wkts_per_inn>=": 0.6
+    }
+  }
+}
