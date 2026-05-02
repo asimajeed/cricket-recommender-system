@@ -1,39 +1,77 @@
-# 🏏 Cricket Player Recommender System
-**Optimizing Fantasy XI Selection using Machine Learning**
+# Cricket Player Recommender System
+**Optimising Fantasy XI Selection — Explainable, Condition-Aware**
 
-An end-to-end data pipeline and machine learning project that analyzes raw ball-by-ball delivery data to recommend the ultimate playing XI for T20, IT20, and ODI matches.
+CS-4053 Recommender Systems · FAST-NUCES Karachi · Spring 2026
+*Abdul Ahad (22K-4221) · Muhammad Umer (22K-4160) · Saiyed Asim Majeed (22K-4535)*
 
-## ✨ Features
-*   **Automated Data Extraction**: Processes thousands of YAML files containing historical match records using parallel processing for blazingly fast execution.
-*   **Parquet Caching**: Implements smart caching mechanisms to reduce data loading times from minutes to seconds on subsequent runs.
-*   **Intelligent Feature Engineering**: Aggregates career statistics for batters, bowlers, and all-rounders, taking into account recent form alongside lifetime averages.
-*   **Condition-Aware Ranking**: Analyzes the context of upcoming matches (e.g., venue, match type) to adjust player scores dynamically.
-*   **Explainable Scoring**: Uses a transparent weighted model (Performance Index Score) so you know exactly *why* a player was recommended.
+An end-to-end recommender that takes a match context (`format · venue · pitch
+type · optional team`) and returns the best 11-player Fantasy XI from
+historical Cricsheet data — with a full explanation for every pick.
 
-## 🚀 Getting Started
+## Features
+- **Parallel YAML parsing** with Parquet caching (~3 min cold, < 5 s warm).
+- **Data-driven pitch-type derivation** — venues classified as
+  *batting / balanced / bowling* from historical run/wicket distributions.
+- **Performance Index Score (PIS)** — fully explainable weighted score
+  combining career stats and recent form.
+- **Decision Tree** condition-aware adjustment using `(format, pitch_type)`
+  rather than raw venue (so it generalises to unseen grounds).
+- **Two-pronged evaluation** — benchmark-XI rule comparison across 10 match
+  scenarios + held-out per-match validation against actual top scorers.
+- **Pitch- and team-aware** recommendation API.
 
-### Prerequisites
-Make sure you have Python 3 installed along with the required scientific libraries:
+## Quickstart
 ```bash
-pip install pandas numpy scikit-learn pyyaml matplotlib seaborn pyarrow fastparquet
-```
+pip install -r requirements.txt
 
-### Data Requirements
-You will need the raw Cricsheet YAML data for male cricket matches.
-1. Download the dataset from [Cricsheet (all.zip)](https://cricsheet.org/downloads/all.zip).
-2. Extract the `*.yaml` files into a folder named `all_male` at the root of this project.
+# Get the data (one-time)
+wget https://cricsheet.org/downloads/all.zip
+unzip all.zip -d all_male
 
-### Usage
-Start Jupyter and run the main notebook:
-```bash
+# Run the notebook
 jupyter notebook cricket_recommender.ipynb
 ```
-On the first run, the system will parse all YAML files in the `all_male` directory. A cache will automatically be generated in `.parquet` format to speed up future executions.
 
-## 📂 Project Structure
-*   **`cricket_recommender.ipynb`**: The main notebook containing the data exploration, modeling pipeline, and visualization logic.
-*   **`cricket_parser.py`**: A standalone, high-performance module responsible for parsing YAML match data and handling the Parquet caching layer.
-*   **`model_evaluation_guide.md`**: Documentation detailing strategies to backtest and validate the generated recommendations.
-*   **`all_male/`** *(not tracked)*: The directory where raw YAML delivery data should reside.
+The first run parses ~17 k YAML files (~3 min on 8 cores) and caches them as
+Parquet. Subsequent runs load the cache instantly.
 
-*Project developed for CS-4053 Recommender Systems | FAST-NUCES Karachi | Spring 2026*
+## Try a recommendation
+Edit cell **§ 15 · Try Your Own XI** in the notebook:
+
+```python
+my_xi = recommend_xi(
+    venue="Eden Gardens",
+    match_type="T20",
+    pitch_type="batting",          # batting / balanced / bowling / None
+    formation={"batsman": 5, "allrounder": 2, "bowler": 4},
+    team=None,                      # optional, e.g. "India"
+)
+```
+
+## File map
+| File                          | Purpose                                                  |
+|-------------------------------|----------------------------------------------------------|
+| `cricket_recommender.ipynb`   | Main notebook — pipeline, recommender, evaluation        |
+| `cricket_parser.py`           | Parallel YAML → DataFrame parser with Parquet caching    |
+| `benchmark.py`                | Pitch derivation + benchmark XI + evaluation metrics     |
+| `tier_thresholds.json`        | Elite / Consistent / Developing thresholds (T20I/ODI)    |
+| `viva_explanation.md`         | Detailed system explanation for academic presentation    |
+| `requirements.txt`            | Python dependencies                                      |
+| `all_male/` *(not tracked)*   | Raw Cricsheet YAML files                                 |
+
+## Evaluation
+The notebook evaluates the recommender in two complementary ways:
+
+1. **Benchmark XI comparison.** For 10 match scenarios (T20/ODI × batting/
+   balanced/bowling pitches), build a rule-based benchmark XI from raw stats
+   and compare against the recommender's XI on `precision_at_11`, role
+   balance, tier mix, and PIS quality differential.
+2. **Held-out match overlap.** Generate a per-match XI for each of the
+   most-recent 10 % of matches; measure overlap with the actual top-11
+   scorers in that match.
+
+See `viva_explanation.md § 10` for full methodology.
+
+## Documentation
+For a detailed walkthrough of the algorithm, design decisions, and viva
+preparation, see [`viva_explanation.md`](viva_explanation.md).
